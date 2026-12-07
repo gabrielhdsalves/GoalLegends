@@ -9,6 +9,7 @@ public class MenuPrincipal : MonoBehaviour
 
     private void Start()
     {
+        Time.timeScale = 1f;
         if (painelConfig != null)
         {
             painelConfig.SetActive(false);
@@ -17,6 +18,7 @@ public class MenuPrincipal : MonoBehaviour
 
     public void Jogar()
     {
+        Time.timeScale = 1f;
         SceneManager.LoadScene(nomeCenaJogo);
     }
 

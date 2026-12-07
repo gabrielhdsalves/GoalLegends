@@ -25,6 +25,12 @@ public class Player : MonoBehaviour
              _playerAnimator = GetComponentInChildren<Animator>();
              _startPos = transform.position;
              _startScale = transform.localScale;
+
+             PlayerInput playerInput = GetComponent<PlayerInput>();
+             if (playerInput != null && playerInput.actions != null)
+             {
+                 GameConfig.CarregarAtalhos(playerInput.actions);
+             }
          }
 
     private void OnEnable()

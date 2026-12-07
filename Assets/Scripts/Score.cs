@@ -67,4 +67,25 @@ public class Score : MonoBehaviour
             if (textoPlacar1 != null) textoPlacar1.text = team1.ToString();
         }
     }
+
+    public int Team1Score => team1;
+    public int Team2Score => team2;
+    public string Team1Name => name1;
+    public string Team2Name => name2;
+
+    /// <summary>
+    /// Retorna uma mensagem pronta com o resultado final da partida.
+    /// </summary>
+    public string ObterResumoResultado()
+    {
+        if (team1 > team2)
+        {
+            return $"{name1} VENCEU!\n{name1} {team1} x {team2} {name2}";
+        }
+        if (team2 > team1)
+        {
+            return $"{name2} VENCEU!\n{name1} {team1} x {team2} {name2}";
+        }
+        return $"EMPATE!\n{name1} {team1} x {team2} {name2}";
+    }
 }
