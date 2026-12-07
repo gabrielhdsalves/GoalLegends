@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: 1d1455ead7d65c94fb7597481ab5b19a
+guid: 0ad75800ebe2bad448e2b1067d3e2395
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 564854316261624227
-    second: golesquerdo_0
+      213: 7960527170474430844
+    second: redeexterna_0
+  - first:
+      213: 4517796804298909473
+    second: redeexterna_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,23 +118,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: golesquerdo_0
+      name: redeexterna_1
       rect:
         serializedVersion: 2
-        x: 126
-        y: 8
-        width: 196
-        height: 463
+        x: 31
+        y: 11
+        width: 172
+        height: 491
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3a9ce960204c6d700800000000000000
-      internalID: 564854316261624227
+      spriteID: 127a1a7d14072be30800000000000000
+      internalID: 4517796804298909473
       vertices: []
       indices: 
       edges: []
@@ -140,7 +143,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: a794d59a001a756459a576efe9aba947
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +153,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      golesquerdo_0: 564854316261624227
+      redeexterna_0: 7960527170474430844
+      redeexterna_1: 4517796804298909473
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

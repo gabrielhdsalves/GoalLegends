@@ -46,14 +46,23 @@ TagManager:
   - name: Background
     uniqueID: 439100007
     locked: 0
+  - name: RedeInterna
+    uniqueID: 677284045
+    locked: 0
+  - name: Gol Traseiro
+    uniqueID: 2611437471
+    locked: 0
   - name: Bola
     uniqueID: 705400823
     locked: 0
-  - name: Gol
-    uniqueID: 2611437471
-    locked: 0
   - name: Jogador
     uniqueID: 3642759043
+    locked: 0
+  - name: GolFront
+    uniqueID: 2362880085
+    locked: 0
+  - name: RedeExterna
+    uniqueID: 2888492979
     locked: 0
   m_RenderingLayers:
   - Default

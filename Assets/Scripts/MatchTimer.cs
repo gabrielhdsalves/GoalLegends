@@ -25,6 +25,11 @@ public class MatchTimer : MonoBehaviour
 
     private void Awake()
     {
+        if (textoCronometro == null)
+        {
+            textoCronometro = GetComponent<TextMeshProUGUI>();
+        }
+
         if (score == null)
         {
             score = FindAnyObjectByType<Score>();

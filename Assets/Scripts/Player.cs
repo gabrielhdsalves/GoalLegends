@@ -99,6 +99,7 @@ public class Player : MonoBehaviour
             _ballRb.linearVelocity = Vector2.zero;
             Vector2 direcaoChute = new Vector2(transform.localScale.x, 0.8f).normalized;
             _ballRb.AddForce(direcaoChute * kickForce, ForceMode2D.Impulse);
+            SoundManager.Instance?.TocarChuteForte();
         }
 
         _playerAnimator.SetTrigger("IsKick");
@@ -111,6 +112,7 @@ public class Player : MonoBehaviour
             _ballRb.linearVelocity = Vector2.zero;
             Vector2 direcaoChute = new Vector2(transform.localScale.x, 0.0f).normalized;
             _ballRb.AddForce(direcaoChute * kickForce, ForceMode2D.Impulse);
+            SoundManager.Instance?.TocarChuteFraco();
         }
 
         _playerAnimator.SetTrigger("IsKick");
@@ -126,6 +128,7 @@ public class Player : MonoBehaviour
             // Impulsiona na direção em que o jogador está virado
             Vector2 direcaoCabecada = new Vector2(transform.localScale.x, 0.2f).normalized;
             _ballRb.AddForce(direcaoCabecada * headForce, ForceMode2D.Impulse);
+            SoundManager.Instance?.TocarChuteFraco();
         }
     }
 
