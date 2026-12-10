@@ -101,9 +101,23 @@ public class Player2 : MonoBehaviour
         }
     }
 
-    private void AoPular(InputAction.CallbackContext _) => OnJump2();
-    private void AoChuteForte(InputAction.CallbackContext _) => OnAttack2();
-    private void AoChuteFraco(InputAction.CallbackContext _) => OnPlayer2Attacks2();
+    private void AoPular(InputAction.CallbackContext _)
+    {
+        if (Time.timeScale == 0f) return;
+        OnJump2();
+    }
+
+    private void AoChuteForte(InputAction.CallbackContext _)
+    {
+        if (Time.timeScale == 0f) return;
+        OnAttack2();
+    }
+
+    private void AoChuteFraco(InputAction.CallbackContext _)
+    {
+        if (Time.timeScale == 0f) return;
+        OnPlayer2Attacks2();
+    }
 
     private void ResetPosition(int _)
     {

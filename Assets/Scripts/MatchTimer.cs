@@ -11,6 +11,7 @@ using UnityEngine.UI;
 public class MatchTimer : MonoBehaviour
 {
     public static event Action OnTempoEsgotado;
+    public static bool PartidaEncerrada { get; private set; }
 
     [Header("Referências de UI")]
     [SerializeField] private TextMeshProUGUI textoCronometro;
@@ -42,8 +43,14 @@ public class MatchTimer : MonoBehaviour
         Time.timeScale = 1f;
         _tempoRestante = GameConfig.TempoPartidaSegundos;
         _partidaEncerrada = false;
+        PartidaEncerrada = false;
 
         AtualizarTextoCronometro();
+    }
+
+    private void OnDestroy()
+    {
+        PartidaEncerrada = false;
     }
 
     private void Update()
@@ -73,6 +80,7 @@ public class MatchTimer : MonoBehaviour
     private void EncerrarPartida()
     {
         _partidaEncerrada = true;
+        PartidaEncerrada = true;
         Time.timeScale = 0f;
 
         ExibirPainelFimDeJogo();
