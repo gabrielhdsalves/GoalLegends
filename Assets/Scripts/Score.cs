@@ -80,11 +80,11 @@ public class Score : MonoBehaviour
     {
         if (team1 > team2)
         {
-            return $"{name1} VENCEU!\n{name1} {team1} x {team2} {name2}";
+            return $"BARCELONA VENCEU!\n{name1} {team1} x {team2} {name2}";
         }
         if (team2 > team1)
         {
-            return $"{name2} VENCEU!\n{name1} {team1} x {team2} {name2}";
+            return $"REAL MADRID VENCEU!\n{name1} {team1} x {team2} {name2}";
         }
         return $"EMPATE!\n{name1} {team1} x {team2} {name2}";
     }

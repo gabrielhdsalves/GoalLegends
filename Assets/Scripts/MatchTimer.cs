@@ -2,10 +2,11 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 /// <summary>
 /// Controla o cronômetro regressivo da partida utilizando o tempo definido em GameConfig.
-/// Ao zerar, pausa a partida, dispara OnTempoEsgotado e exibe o painel de fim de jogo (se atribuído).
+/// Ao zerar, pausa a partida, dispara OnTempoEsgotado e instancia o prefab PainelFimDeJogo no Canvas.
 /// </summary>
 public class MatchTimer : MonoBehaviour
 {
@@ -13,8 +14,7 @@ public class MatchTimer : MonoBehaviour
 
     [Header("Referências de UI")]
     [SerializeField] private TextMeshProUGUI textoCronometro;
-    [SerializeField] private GameObject painelFimDeJogo;
-    [SerializeField] private TextMeshProUGUI textoResultado;
+    [SerializeField] private GameObject prefabPainelFimDeJogo;
 
     [Header("Dependências")]
     [SerializeField] private Score score;
@@ -22,6 +22,7 @@ public class MatchTimer : MonoBehaviour
 
     private float _tempoRestante;
     private bool _partidaEncerrada;
+    private GameObject _painelInstanciado;
 
     private void Awake()
     {
@@ -41,11 +42,6 @@ public class MatchTimer : MonoBehaviour
         Time.timeScale = 1f;
         _tempoRestante = GameConfig.TempoPartidaSegundos;
         _partidaEncerrada = false;
-
-        if (painelFimDeJogo != null)
-        {
-            painelFimDeJogo.SetActive(false);
-        }
 
         AtualizarTextoCronometro();
     }
@@ -79,19 +75,50 @@ public class MatchTimer : MonoBehaviour
         _partidaEncerrada = true;
         Time.timeScale = 0f;
 
-        if (textoResultado != null)
-        {
-            textoResultado.text = score != null
-                ? score.ObterResumoResultado()
-                : "FIM DE JOGO!";
-        }
-
-        if (painelFimDeJogo != null)
-        {
-            painelFimDeJogo.SetActive(true);
-        }
-
+        ExibirPainelFimDeJogo();
         OnTempoEsgotado?.Invoke();
+    }
+
+    private void ExibirPainelFimDeJogo()
+    {
+        if (prefabPainelFimDeJogo == null) return;
+
+        Canvas canvas = GetComponentInParent<Canvas>();
+        if (canvas == null)
+        {
+            canvas = FindAnyObjectByType<Canvas>();
+        }
+        if (canvas == null) return;
+
+        _painelInstanciado = Instantiate(prefabPainelFimDeJogo, canvas.transform, false);
+        _painelInstanciado.transform.SetAsLastSibling();
+        _painelInstanciado.SetActive(true);
+
+        // Preenche o texto de resultado (vencedor + placar)
+        string resultado = score != null ? score.ObterResumoResultado() : "FIM DE JOGO!";
+        foreach (TextMeshProUGUI tmp in _painelInstanciado.GetComponentsInChildren<TextMeshProUGUI>(true))
+        {
+            if (tmp.gameObject.name == "TextoResultado")
+            {
+                tmp.text = resultado;
+                break;
+            }
+        }
+
+        // Conecta os botões do prefab automaticamente
+        foreach (Button btn in _painelInstanciado.GetComponentsInChildren<Button>(true))
+        {
+            if (btn.gameObject.name == "BtnJogarNovamente")
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(JogarNovamente);
+            }
+            else if (btn.gameObject.name == "BtnMenu")
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(VoltarAoMenu);
+            }
+        }
     }
 
     /// <summary>

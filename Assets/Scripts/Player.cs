@@ -11,6 +11,9 @@ public class Player : MonoBehaviour
     [SerializeField] private float kickForce = 15f;
     [SerializeField] private float headForce = 12f;
 
+    [Header("Input (opcional — usa o do PlayerInput se vazio)")]
+    [SerializeField] private InputActionAsset inputActions;
+
     private Animator _playerAnimator;
     private Rigidbody2D _ballRb;
     private bool onJumpCount = false;
@@ -19,29 +22,88 @@ public class Player : MonoBehaviour
     private Vector3 _startPos;
     private Vector3 _startScale;
 
-    private void Awake()
-         {
-             _playerRb = GetComponent<Rigidbody2D>();
-             _playerAnimator = GetComponentInChildren<Animator>();
-             _startPos = transform.position;
-             _startScale = transform.localScale;
+    private InputActionAsset _runtimeActions;
+    private InputAction _moveAction;
+    private InputAction _jumpAction;
+    private InputAction _attackAction;
+    private InputAction _attackFracoAction;
 
-             PlayerInput playerInput = GetComponent<PlayerInput>();
-             if (playerInput != null && playerInput.actions != null)
-             {
-                 GameConfig.CarregarAtalhos(playerInput.actions);
-             }
-         }
+    private void Awake()
+    {
+        _playerRb = GetComponent<Rigidbody2D>();
+        _playerAnimator = GetComponentInChildren<Animator>();
+        _startPos = transform.position;
+        _startScale = transform.localScale;
+
+        ConfigurarInputSemConflitoWebGL();
+    }
+
+    private void ConfigurarInputSemConflitoWebGL()
+    {
+        PlayerInput playerInput = GetComponent<PlayerInput>();
+        InputActionAsset origem = inputActions != null
+            ? inputActions
+            : (playerInput != null ? playerInput.actions : null);
+
+        // Desativa o PlayerInput para evitar que os 2 jogadores disputem posse exclusiva do teclado no WebGL/itch.io
+        if (playerInput != null)
+        {
+            playerInput.enabled = false;
+        }
+
+        if (origem == null) return;
+
+        _runtimeActions = Instantiate(origem);
+        GameConfig.CarregarAtalhos(_runtimeActions);
+
+        InputActionMap map = _runtimeActions.FindActionMap("Player");
+        if (map == null) return;
+
+        _moveAction = map.FindAction("Move");
+        _jumpAction = map.FindAction("Jump");
+        _attackAction = map.FindAction("Attack");
+        _attackFracoAction = map.FindAction("Player1Attacks2");
+    }
 
     private void OnEnable()
     {
         Gol.OnGolMarcado += ResetPosition;
+
+        if (_jumpAction != null) _jumpAction.performed += AoPular;
+        if (_attackAction != null) _attackAction.performed += AoChuteForte;
+        if (_attackFracoAction != null) _attackFracoAction.performed += AoChuteFraco;
+
+        _moveAction?.Enable();
+        _jumpAction?.Enable();
+        _attackAction?.Enable();
+        _attackFracoAction?.Enable();
     }
 
     private void OnDisable()
     {
         Gol.OnGolMarcado -= ResetPosition;
+
+        if (_jumpAction != null) _jumpAction.performed -= AoPular;
+        if (_attackAction != null) _attackAction.performed -= AoChuteForte;
+        if (_attackFracoAction != null) _attackFracoAction.performed -= AoChuteFraco;
+
+        _moveAction?.Disable();
+        _jumpAction?.Disable();
+        _attackAction?.Disable();
+        _attackFracoAction?.Disable();
     }
+
+    private void OnDestroy()
+    {
+        if (_runtimeActions != null)
+        {
+            Destroy(_runtimeActions);
+        }
+    }
+
+    private void AoPular(InputAction.CallbackContext _) => OnJump();
+    private void AoChuteForte(InputAction.CallbackContext _) => OnAttack();
+    private void AoChuteFraco(InputAction.CallbackContext _) => OnPlayer1Attacks2();
 
     private void ResetPosition(int _)
     {
@@ -79,6 +141,10 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (_moveAction != null)
+        {
+            _xDirection = _moveAction.ReadValue<float>();
+        }
         Movimentar();
     }
 
