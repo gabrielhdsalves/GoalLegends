@@ -27,8 +27,11 @@ public class SoundManager : MonoBehaviour
     [SerializeField] private float cooldownTrave = 0.15f;
     [SerializeField] private float cooldownChao = 0.08f;
     [SerializeField, Range(0.001f, 0.2f)] private float limiarSilencio = 0.02f;
+    [Tooltip("Segundos de silêncio inicial pulados no som da trave (funciona no WebGL). Calculado automaticamente no Editor.")]
+    [SerializeField] private float offsetInicialTrave = 0f;
 
     private AudioSource _audioSource;
+    private AudioSource _audioSourceTrave;
     private float _ultimoSomTrave = -10f;
     private float _ultimoSomChao = -10f;
 
@@ -45,12 +48,17 @@ public class SoundManager : MonoBehaviour
         _audioSource.playOnAwake = false;
         _audioSource.ignoreListenerPause = true;
 
+        // AudioSource dedicado para a trave (permite usar .time no WebGL sem depender de AudioClip.GetData)
+        _audioSourceTrave = gameObject.AddComponent<AudioSource>();
+        _audioSourceTrave.playOnAwake = false;
+        _audioSourceTrave.ignoreListenerPause = true;
+
 #if UNITY_EDITOR
         CarregarClipesPadraoSeVazio();
+        AtualizarOffsetTraveSeVazio();
 #endif
 
-        // Remove silêncio inicial de arquivos .mp3 para resposta instantânea na colisão
-        somBolaNaTrave = RemoverSilencioInicial(somBolaNaTrave);
+        // No desktop/Editor ainda remove silêncio inicial dos demais clipes
         somBolaNoChao = RemoverSilencioInicial(somBolaNoChao);
         somChuteForte = RemoverSilencioInicial(somChuteForte);
         somChuteFraco = RemoverSilencioInicial(somChuteFraco);
@@ -156,7 +164,14 @@ public class SoundManager : MonoBehaviour
     {
         if (Time.unscaledTime - _ultimoSomTrave < cooldownTrave) return;
         _ultimoSomTrave = Time.unscaledTime;
-        Tocar(somBolaNaTrave, volumeTrave);
+
+        if (somBolaNaTrave == null || _audioSourceTrave == null) return;
+
+        _audioSourceTrave.Stop();
+        _audioSourceTrave.clip = somBolaNaTrave;
+        _audioSourceTrave.volume = volumeGeral * volumeTrave;
+        _audioSourceTrave.time = Mathf.Clamp(offsetInicialTrave, 0f, Mathf.Max(0f, somBolaNaTrave.length - 0.02f));
+        _audioSourceTrave.Play();
     }
 
     public void TocarBolaNoChao(float intensidade = 1f)
@@ -176,11 +191,54 @@ public class SoundManager : MonoBehaviour
     private void Reset()
     {
         CarregarClipesPadraoSeVazio();
+        AtualizarOffsetTraveSeVazio();
     }
 
     private void OnValidate()
     {
         CarregarClipesPadraoSeVazio();
+        AtualizarOffsetTraveSeVazio();
+    }
+
+    private void AtualizarOffsetTraveSeVazio()
+    {
+        if (offsetInicialTrave > 0f || somBolaNaTrave == null) return;
+
+        float calculado = CalcularOffsetSilencio(somBolaNaTrave);
+        if (calculado > 0.01f)
+        {
+            offsetInicialTrave = calculado;
+        }
+    }
+
+    private float CalcularOffsetSilencio(AudioClip clip)
+    {
+        if (clip == null) return 0f;
+        if (clip.loadState != AudioDataLoadState.Loaded)
+        {
+            clip.LoadAudioData();
+        }
+
+        int canais = clip.channels;
+        int totalFrames = clip.samples;
+        if (totalFrames <= 0 || canais <= 0 || clip.frequency <= 0) return 0f;
+
+        float[] dados = new float[totalFrames * canais];
+        if (!clip.GetData(dados, 0)) return 0f;
+
+        for (int frame = 0; frame < totalFrames; frame++)
+        {
+            for (int c = 0; c < canais; c++)
+            {
+                if (Mathf.Abs(dados[frame * canais + c]) >= limiarSilencio)
+                {
+                    float segundos = (float)frame / clip.frequency;
+                    return Mathf.Max(0f, segundos - 0.005f);
+                }
+            }
+        }
+
+        return 0f;
     }
 
     private void CarregarClipesPadraoSeVazio()
